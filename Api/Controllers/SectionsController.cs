@@ -9,6 +9,7 @@ public class SectionsController : ControllerBase
     public async Task<IActionResult> GetAll(
         long resourceId,
         [FromServices] BreinDbContext db,
+        [FromQuery] string user,
         CancellationToken ct)
     {
         var resourceExists = await db.Resources
@@ -27,14 +28,36 @@ public class SectionsController : ControllerBase
                 s.Name,
                 s.Order,
                 s.ResourceId,
-                QuestionsCount = s.Questions.Count
+                QuestionsCount = s.Questions.Count,
+                IsEnrolled = db.SectionEnrollments.Any(e =>
+                    e.Section.Id == s.Id &&
+                    e.User == user)
             })
             .ToListAsync(ct);
 
         return Ok(sections);
     }
 
-    // POST
+    [HttpGet("api/v1/sections/{sectionId:long}/questions")]
+    public async Task<IActionResult> GetAll(
+        long sectionId,
+        [FromServices] BreinDbContext db,
+        CancellationToken ct)
+    {
+        var questions = await db.Questions
+            .AsNoTracking()
+            .Where(q => q.Section.Id == sectionId)
+            .ToListAsync(ct);
+
+        return Ok(questions.Select(question =>
+            new 
+            {
+                Id = question.Id,
+                Text = question.Text,
+                Answer = question.Answer
+            }));
+    }
+
     [HttpPost("api/v1/resources/{resourceId:long}/sections")]
     public async Task<IActionResult> Create(
         long resourceId,
@@ -97,6 +120,4 @@ public class SectionsController : ControllerBase
     }
 }
 
-public record UpdateSectionRequest(
-    string Name,
-    int Order);
+public record UpdateSectionRequest(string Name, int Order);

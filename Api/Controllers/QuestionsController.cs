@@ -78,7 +78,7 @@ public class QuestionsController : ControllerBase
     }
 
 
-    [HttpPatch("api/v1/questions/{id:long}")]
+    [HttpPut("api/v1/questions/{id:long}")]
     public async Task<IActionResult> Update(
         long id,
         [FromBody] UpdateQuestionRequest request,

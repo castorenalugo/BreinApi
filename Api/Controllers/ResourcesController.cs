@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 [ApiController]
 public class ResourcesController : ControllerBase
 {
-    // GET ALL
     [HttpGet("api/v1/resources")]
     public async Task<IActionResult> GetAll(
         [FromServices] BreinDbContext db,
