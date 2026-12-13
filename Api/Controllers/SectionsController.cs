@@ -38,26 +38,6 @@ public class SectionsController : ControllerBase
         return Ok(sections);
     }
 
-    [HttpGet("api/v1/sections/{sectionId:long}/questions")]
-    public async Task<IActionResult> GetAll(
-        long sectionId,
-        [FromServices] BreinDbContext db,
-        CancellationToken ct)
-    {
-        var questions = await db.Questions
-            .AsNoTracking()
-            .Where(q => q.Section.Id == sectionId)
-            .ToListAsync(ct);
-
-        return Ok(questions.Select(question =>
-            new 
-            {
-                Id = question.Id,
-                Text = question.Text,
-                Answer = question.Answer
-            }));
-    }
-
     [HttpPost("api/v1/resources/{resourceId:long}/sections")]
     public async Task<IActionResult> Create(
         long resourceId,

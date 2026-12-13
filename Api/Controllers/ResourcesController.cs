@@ -25,7 +25,6 @@ public class ResourcesController : ControllerBase
         return Ok(resources);
     }
 
-    // POST
     [HttpPost("api/v1/resources")]
     public async Task<IActionResult> Create(
         [FromBody] CreateResourceRequest request,
@@ -66,7 +65,6 @@ public class ResourcesController : ControllerBase
         });
     }
 
-    // PUT
     [HttpPut("api/v1/resources/{id:long}")]
     public async Task<IActionResult> Update(
         long id,

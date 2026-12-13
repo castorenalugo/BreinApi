@@ -22,6 +22,26 @@ public class QuestionsController : ControllerBase
                 Answer = question.Answer
             }));
     }
+    
+    [HttpGet("api/v1/sections/{sectionId:long}/questions")]
+    public async Task<IActionResult> GetAll(
+        long sectionId,
+        [FromServices] BreinDbContext db,
+        CancellationToken ct)
+    {
+        var questions = await db.Questions
+            .AsNoTracking()
+            .Where(q => q.Section.Id == sectionId)
+            .ToListAsync(ct);
+
+        return Ok(questions.Select(question =>
+            new 
+            {
+                Id = question.Id,
+                Text = question.Text,
+                Answer = question.Answer
+            }));
+    }
 
     [HttpPost("api/v1/questions")]
     public async Task<IActionResult> Create(
@@ -76,7 +96,6 @@ public class QuestionsController : ControllerBase
                 EnrollmentsUpdated = enrollments.Count
             });
     }
-
 
     [HttpPut("api/v1/questions/{id:long}")]
     public async Task<IActionResult> Update(
