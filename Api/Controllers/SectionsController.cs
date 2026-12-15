@@ -38,6 +38,30 @@ public class SectionsController : ControllerBase
         return Ok(sections);
     }
 
+    [HttpGet("api/v1/sections/{id:long}")]
+    public async Task<IActionResult> Get(
+        long id,
+        [FromServices] BreinDbContext db,
+        CancellationToken ct)
+    {
+        var section = await db.Sections
+            .AsNoTracking()
+            .Include(s => s.Resource)
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
+        if (section is null)
+            return NotFound("Section not found.");
+
+        return Ok(new
+        {
+            section.Id,
+            section.Name,
+            section.Order,
+            section.ResourceId,
+            ResourceName = section.Resource.Name
+        });
+    }
+
     [HttpPost("api/v1/resources/{resourceId:long}/sections")]
     public async Task<IActionResult> Create(
         long resourceId,
